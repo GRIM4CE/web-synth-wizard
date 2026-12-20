@@ -28,3 +28,7 @@ coverage
 *.sw?
 
 *.tsbuildinfo
+
+# Agent workflow
+CLAUDE.local.md
+tmp/

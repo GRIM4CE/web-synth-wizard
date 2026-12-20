@@ -6,18 +6,20 @@ Recorded: 2026-12-20
 ## Context
 
 [0001](0001-ticketed-agent-workflow.md) gave this project its own `stickler`
-agent and `retrospective` skill. The owner now keeps one shared copy of each
-for every project, outside the repositories, and two copies drift apart.
+agent and its own `plan-tickets`, `deliver-ticket` and `retrospective` skills.
+The owner now keeps one shared copy of each for every project, outside the
+repositories, and two copies drift apart.
 
 A Linear sign-in reaches every team its user can see. An agent working here has
 no reason to read another project's tickets or notes.
 
 ## Decision
 
-- **Shared copies win.** This repository keeps only the skills that are its own:
-  `verify`, and `plan-tickets` and `deliver-ticket` until shared ones exist.
-- **The project's facts stay here.** "Shared skills" and "Review" in `CLAUDE.md`
-  hold what the shared copies need to know, under the names they look for.
+- **Use the shared copies.** This repository keeps only `verify`, which is about
+  the synth.
+- **The project's facts stay here.** "Shared skills", "Review" and "Ready means,
+  for the synth" in `CLAUDE.md` hold what the shared copies need to know. The
+  first two use the names those copies look for.
 - **Linear goes through a key, not a sign-in.** `.mcp.json` sends
   `LINEAR_API_KEY`, a key limited to the `WSYN` team. The key lives in the
   owner's environment and never in a file. The server is named `linear`,
@@ -26,8 +28,8 @@ no reason to read another project's tickets or notes.
 
 ## Consequences
 
-- A clone without the owner's `~/.claude` has no `stickler` or `retrospective`,
-  and that includes cloud sessions.
+- A clone without the owner's `~/.claude` has none of the four, and that
+  includes cloud sessions.
 - Without `LINEAR_API_KEY` the Linear server does not connect.
 - The key is the real limit on Linear, but only while no other Linear connector
   is turned on beside it.

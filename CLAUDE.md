@@ -29,11 +29,21 @@ npm run format       # Prettier formatting
 
 Record `docs/adr/0001-ticketed-agent-workflow.md` has the reasoning.
 
-1. **Plan.** Work starts as a ticket in the Web Synth Wizard (`WSYN`) team in Linear, through the `plan-tickets` skill. Write no code until the owner approves the ticket. A fix the owner asks for directly in chat needs no ticket.
-2. **Build, check and review.** The `deliver-ticket` skill takes one ready ticket to an open pull request, with the owner's shared `stickler` agent as reviewer.
+1. **Plan.** Work starts as a ticket in the Web Synth Wizard (`WSYN`) team in Linear, through the owner's shared `plan-tickets` skill. Write no code until the owner approves the ticket. A fix the owner asks for directly in chat needs no ticket.
+2. **Build, check and review.** The shared `deliver-ticket` skill takes one ready ticket to an open pull request, with the shared `stickler` agent as reviewer.
 3. **Merge.** Only the owner merges into `main`. The one exception is small Dependabot updates, which GitHub merges once the checks pass (`docs/adr/0002-dependabot-auto-merge.md`).
 
 Commit, push and open a pull request only when the owner asks. Asking for a ticket to be delivered is that ask.
+
+### Ready means, for the synth
+
+On top of what `plan-tickets` asks for:
+
+- A change to the sound says how it will be heard or measured, as the `verify` skill does it. "Sounds better" cannot be checked; a measured level or a named control can.
+- A sound change and a layout change are separate tickets.
+- Anything that sends data out of the browser names each field it sends and where it goes.
+
+The pull request for a sound change gives the measured levels.
 
 ### Done means
 
@@ -84,6 +94,11 @@ The owner's shared skills and the `stickler` agent live in `~/.claude`, outside 
 | **Linear team** | `WSYN` (Web Synth Wizard), and no other team |
 | **New issues** | The `plan-tickets` skill, in its ticket layout. Create one only after the owner approves it |
 | **Planning skill** | `plan-tickets` |
+| **Audience** | Someone playing with the synth, the owner reading usage numbers, or an engineer reading the code |
+| **Branch names** | `wsyn-<number>-<short-name>`. A cloud session that names its own branch uses that one, and names the ticket in the pull request |
+| **Install** | `npm ci` |
+| **Wording only** | A diff that changes nothing but words on the page or in Markdown |
+| **After a merge** | Amplify deploys `main`. Confirm the live site shows the change. A ticket that changes nothing there needs no look |
 | **Work log** | The ticket comments `deliver-ticket` writes: what blocked or changed the work, a failed Stickler round, and the pull request opening |
 | **Process files** | `CLAUDE.md`, `docs/adr/`, `.claude/`, `.mcp.json`, `.github/` |
 | **Decisions folder** | `docs/adr/` |
@@ -118,7 +133,7 @@ master out → AudioContext.destination
 - `src/types/` — TypeScript type definitions
 - `src/utils/` — Musical note config and helper functions
 - `docs/adr/` — Decision records, indexed in `docs/adr/README.md`
-- `.claude/` — The project's own skills (`plan-tickets`, `deliver-ticket`, `verify`) and the settings that refuse merges into `main`
+- `.claude/` — The project's own `verify` skill and the settings that refuse merges into `main`
 
 ### State Pattern
 

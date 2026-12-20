@@ -29,11 +29,21 @@ npm run format       # Prettier formatting
 
 Record `docs/adr/0001-ticketed-agent-workflow.md` has the reasoning.
 
-1. **Plan.** Work starts as a ticket in the Web Synth Wizard (`WSYN`) team in Linear, through the `plan-tickets` skill. Write no code until the owner approves the ticket. A fix the owner asks for directly in chat needs no ticket.
-2. **Build, check and review.** The `deliver-ticket` skill takes one ready ticket to an open pull request, with the `stickler` agent as reviewer.
+1. **Plan.** Work starts as a ticket in the Web Synth Wizard (`WSYN`) team in Linear, through the owner's shared `plan-tickets` skill. Write no code until the owner approves the ticket. A fix the owner asks for directly in chat needs no ticket.
+2. **Build, check and review.** The shared `deliver-ticket` skill takes one ready ticket to an open pull request, with the shared `stickler` agent as reviewer.
 3. **Merge.** Only the owner merges into `main`. The one exception is small Dependabot updates, which GitHub merges once the checks pass (`docs/adr/0002-dependabot-auto-merge.md`).
 
 Commit, push and open a pull request only when the owner asks. Asking for a ticket to be delivered is that ask.
+
+### Ready means, for the synth
+
+On top of what `plan-tickets` asks for:
+
+- A change to the sound says how it will be heard or measured, as the `verify` skill does it. "Sounds better" cannot be checked; a measured level or a named control can.
+- A sound change and a layout change are separate tickets.
+- Anything that sends data out of the browser names each field it sends and where it goes.
+
+The pull request for a sound change gives the measured levels.
 
 ### Done means
 
@@ -43,17 +53,61 @@ Commit, push and open a pull request only when the owner asks. Asking for a tick
 - A decision that is costly to undo has a record in `docs/adr/`.
 - The report says which checks ran, and what was not checked.
 
+### Review
+
+The shared `stickler` agent reads this section. Its words map to this project's tickets: each line under "Done when" is an acceptance criterion, "Why" holds the requirements, and "Not doing" is what is out of scope.
+
+Run every command, unless the diff changes only words in Markdown. Then run none.
+
+- `npm run type-check`, `npm run test:unit -- --run` and `npm run build-only`, at the same time.
+- `npm run lint` on its own, then `git status --porcelain`. Lint fixes files in place, so a file it changed means the work was not linted, and is a finding.
+
+Extra checks:
+
+- A change to the audio graph or a control: drive the built app as the `verify` skill says, and measure the sound.
+- A changed screen: look at screenshots at both **Widths**.
+- Envelope times stay in milliseconds outside `useEnvelope.ts`, as "Envelope Values" says.
+- No private detail is in the diff, as "Private details" says.
+- Anything that sends data out of the browser sends only the fields the ticket names, to the place it names.
+- If the ticket cannot be read, stop and say so. Do not judge the work without it.
+
+List, but do not judge: a line only the live site can show.
+
 ### Private details
 
 This repository is public, and so is everything in its tickets' pull requests. Keep out: private email addresses, phone numbers and home addresses, keys and tokens (an analytics site key that the browser must see is the one exception), hostnames of private machines, local paths and vault paths, colleagues' names, and any usage figure from the analytics dashboard.
 
 ### Notes
 
-Plans, research and lessons go in the project's Obsidian vault, through the owner's global `obsidian-vault` and `log-improvement` skills and this project's own `retrospective` skill. Decisions go in `docs/adr/`. `CLAUDE.local.md`, which Git ignores, says where the vault is.
+Plans, research and lessons go in the project's Obsidian vault, through the owner's shared `obsidian-vault`, `log-improvement` and `retrospective` skills. Decisions go in `docs/adr/`. `CLAUDE.local.md`, which Git ignores, says where the vault is.
 
 That vault is the only one this project may open. Never read, search or change another project's vault; ask the owner to bring over what is needed.
 
 Global skills name no project. A rule starts here, and moves to them only when a second project needs it too and the owner says yes.
+
+## Shared skills
+
+The owner's shared skills and the `stickler` agent live in `~/.claude`, outside this repository, and serve every project. They read this project's facts from this table. Record `docs/adr/0003-shared-skills-and-scoped-access.md` has the reasoning.
+
+| Fact | Here |
+| --- | --- |
+| **Linear team** | `WSYN` (Web Synth Wizard), and no other team |
+| **New issues** | The `plan-tickets` skill, in its ticket layout. Create one only after the owner approves it |
+| **Planning skill** | `plan-tickets` |
+| **Audience** | Someone playing with the synth, the owner reading usage numbers, or an engineer reading the code |
+| **Branch names** | `wsyn-<number>-<short-name>`. A cloud session that names its own branch uses that one, and names the ticket in the pull request |
+| **Install** | `npm ci` |
+| **Wording only** | A diff that changes nothing but words on the page or in Markdown |
+| **After a merge** | Amplify deploys `main`. Confirm the live site shows the change. A ticket that changes nothing there needs no look |
+| **Work log** | The ticket comments `deliver-ticket` writes: what blocked or changed the work, a failed Stickler round, and the pull request opening |
+| **Process files** | `CLAUDE.md`, `docs/adr/`, `.claude/`, `.mcp.json`, `.github/` |
+| **Decisions folder** | `docs/adr/` |
+| **Pull request base** | `main` |
+| **Review folder** | `tmp/review/<issue id>/` in the main checkout, which Git ignores |
+| **Review page** | None |
+| **Seeded server** | `npm run dev`, which prints its URL. There is no seed data and no sign-in: a new browser profile starts with no saved presets |
+| **End-to-end tests** | None. Playwright is not a dependency, so `create-screenshot-gallery` and `record-video-walkthrough` stop and say so |
+| **Widths** | Phone 390 by 844, laptop 1280 by 800 |
 
 ## Architecture
 
@@ -79,7 +133,7 @@ master out → AudioContext.destination
 - `src/types/` — TypeScript type definitions
 - `src/utils/` — Musical note config and helper functions
 - `docs/adr/` — Decision records, indexed in `docs/adr/README.md`
-- `.claude/` — The workflow's skills (`plan-tickets`, `deliver-ticket`, `retrospective`, `verify`), the `stickler` review agent, and the settings that refuse merges into `main`
+- `.claude/` — The project's own `verify` skill and the settings that refuse merges into `main`
 
 ### State Pattern
 

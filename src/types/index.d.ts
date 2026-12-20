@@ -48,7 +48,7 @@ export type UseSequancerParams = {
     oscillatorSettings: Ref<OscillatorSettings>
     selectedMusicalKey: Ref<MusicalKey>
     selectedOctave: Ref<Octaves>
-    quantize: Ref<Boolean>
+    quantize: Ref<boolean>
 }
 
 // How the VCO produces sound: a classic waveform oscillator, or a physically
@@ -141,7 +141,7 @@ export type CreateOscillatorParams ={
     stepNote: number,
     selectedMusicalKey: Ref<MusicalKey>
     selectedOctave: Ref<Octaves>
-    quantize: Ref<Boolean>
+    quantize: Ref<boolean>
 }
 
 export interface Envelope  {

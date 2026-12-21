@@ -1,6 +1,7 @@
 # 0003 — Use the owner's shared skills, and reach one Linear team and one vault
 
-Status: Accepted
+Status: Accepted, with the place of the ready list amended by
+[0004](0004-ticket-review-before-build.md)
 Recorded: 2026-12-20
 
 ## Context

@@ -29,7 +29,9 @@ npm run format       # Prettier formatting
 
 Record `docs/adr/0001-ticketed-agent-workflow.md` has the reasoning.
 
-1. **Plan.** Work starts as a ticket in the Web Synth Wizard (`WSYN`) team in Linear, through the owner's shared `plan-tickets` skill. Write no code until the owner approves the ticket. A fix the owner asks for directly in chat needs no ticket.
+1. **Plan.** Work starts as a ticket in the Web Synth Wizard (`WSYN`) team in Linear, through the owner's shared `plan-tickets` skill. Write no code until the owner approves the ticket. A fix the owner asks for directly in chat needs no ticket. Each drafted ticket, once saved to Backlog, goes through two checks, in this order (`docs/definition-of-ready.md`):
+   1. The shared `small-change` check, on the saved title and description. If it says `small`, the ticket meets the short checklist and gets the stamp comment, and the junior engineer review is skipped.
+   2. Otherwise, a fresh shared `junior-engineer` agent, again after every revision, until it says Ready.
 2. **Build, check and review.** The shared `deliver-ticket` skill takes one ready ticket to an open pull request, with the shared `stickler` agent as reviewer.
 3. **Merge.** Only the owner merges into `main`. The one exception is small Dependabot updates, which GitHub merges once the checks pass (`docs/adr/0002-dependabot-auto-merge.md`).
 
@@ -37,11 +39,7 @@ Commit, push and open a pull request only when the owner asks. Asking for a tick
 
 ### Ready means, for the synth
 
-On top of what `plan-tickets` asks for:
-
-- A change to the sound says how it will be heard or measured, as the `verify` skill does it. "Sounds better" cannot be checked; a measured level or a named control can.
-- A sound change and a layout change are separate tickets.
-- Anything that sends data out of the browser names each field it sends and where it goes.
+`docs/definition-of-ready.md` holds what a ticket must hold before it is built: the `plan-tickets` list, the synth's own rules, and the short path for small changes.
 
 The pull request for a sound change gives the measured levels.
 
@@ -87,20 +85,23 @@ Global skills name no project. A rule starts here, and moves to them only when a
 
 ## Shared skills
 
-The owner's shared skills and the `stickler` agent live in `~/.claude`, outside this repository, and serve every project. They read this project's facts from this table. Record `docs/adr/0003-shared-skills-and-scoped-access.md` has the reasoning.
+The owner's shared skills and the `stickler` and `junior-engineer` agents live in `~/.claude`, outside this repository, and serve every project. They read this project's facts from this table. Record `docs/adr/0003-shared-skills-and-scoped-access.md` has the reasoning.
 
 | Fact | Here |
 | --- | --- |
 | **Linear team** | `WSYN` (Web Synth Wizard), and no other team |
-| **New issues** | The `plan-tickets` skill, in its ticket layout. Create one only after the owner approves it |
+| **New issues** | The `plan-tickets` skill, in its ticket layout. Create one in Backlog only after the owner approves the draft. It moves to Todo once it is ready and the owner approves it |
 | **Planning skill** | `plan-tickets` |
+| **Definition of ready** | `docs/definition-of-ready.md` |
+| **Small changes** | "Small changes" in `docs/definition-of-ready.md`: the small-change checklist and the stamp |
+| **TypeSafe key** | `TYPESAFE_API_KEY` in `~/.claude/.env`, the owner's shared file. This repository keeps no copy |
 | **Audience** | Someone playing with the synth, the owner reading usage numbers, or an engineer reading the code |
 | **Branch names** | `wsyn-<number>-<short-name>`. A cloud session that names its own branch uses that one, and names the ticket in the pull request |
 | **Install** | `npm ci` |
 | **Wording only** | A diff that changes nothing but words on the page or in Markdown |
 | **After a merge** | Amplify deploys `main`. Confirm the live site shows the change. A ticket that changes nothing there needs no look |
 | **Work log** | The ticket comments `deliver-ticket` writes: what blocked or changed the work, a failed Stickler round, and the pull request opening |
-| **Process files** | `CLAUDE.md`, `docs/adr/`, `.claude/`, `.mcp.json`, `.github/` |
+| **Process files** | `CLAUDE.md`, `docs/adr/`, `docs/definition-of-ready.md`, `.claude/`, `.mcp.json`, `.github/` |
 | **Decisions folder** | `docs/adr/` |
 | **Pull request base** | `main` |
 | **Review folder** | `tmp/review/<issue id>/` in the main checkout, which Git ignores |
